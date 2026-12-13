@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+
+
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #d9b0b3; }
+  .calc {
+    position: relative;
+    width: min(96vw, 600px);
+    aspect-ratio: 1 / 1;
+    background: url(calculator.png) center / 100% 100% no-repeat;
+    container-type: inline-size;
+    font-family: 'Patrick Hand', cursive;
+    color: #5a2a35;
+  }
+  #display {
+    position: absolute;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding: 0 3cqw; box-sizing: border-box;
+    font-size: 10cqw; overflow: hidden; white-space: nowrap;
+  }
+  .btn {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border: none; border-radius: 50%;
+    background: transparent; color: #fff;
+    font-family: inherit; font-size: 5cqw;
+    cursor: pointer; padding: 0;
+  }
+  .btn:active { background: rgba(0,0,0,.18); transform: translate(-50%, -50%) scale(.92); }
+</style>
+</head>
+
+
+<body>
+<div class="calc" id="calc"><div id="display">0</div></div>
+
+<script>
+
+  const W = 600, H = 600, SIZE = 50;
+
+
+  const buttons = [
+    ['0',193,241], ['1',265,240], ['2',335,239], ['/',405,241],
+    ['3',191,316], ['4',263,318], ['5',337,318], ['*',409,317],
+    ['6',190,394], ['7',265,398], ['8',334,398], ['-',408,394],
+    ['9',189,464], ['.',262,466], ['=',338,466], ['+',410,462],
+    ['C',190,529]
+  ];
+  const shown = { '/': '÷', '*': '×', '-': '−' };
+
+  const calc = document.getElementById('calc');
+  const display = document.getElementById('display');
+
+   // Sound
+  const clickSound = new Audio('type.mp3');
+  clickSound.volume = 0.5;
+  function playClick() {
+    const s = clickSound.cloneNode();   // lets fast clicks overlap
+    s.volume = clickSound.volume;
+    s.play().catch(() => {});
+  }
+
+
+  function place(el, x, y, w, h) {
+    el.style.left = (x / W * 100) + '%';
+    el.style.top = (y / H * 100) + '%';
+    el.style.width = (w / W * 100) + '%';
+    el.style.height = (h / H * 100) + '%';
+  }
+
+  buttons.forEach(([key, x, y]) => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.dataset.key = key;
+    b.textContent = shown[key] || key;
+    place(b, x, y, key === 'C' ? 42 : SIZE, key === 'C' ? 42 : SIZE);
+    calc.appendChild(b);
+  });
+
+  // Display: top-left corner at (170, 87), size 258 x 78
+  display.style.left = (170 / W * 100) + '%';
+  display.style.top = (87 / H * 100) + '%';
+  display.style.width = (258 / W * 100) + '%';
+  display.style.height = (78 / H * 100) + '%';
+
+  // Calculator logic
+  let current = '0', previous = null, operator = null, reset = false;
+
+  function compute(a, b, op) {
+    a = parseFloat(a); b = parseFloat(b);
+    if (op === '+') return a + b;
+    if (op === '-') return a - b;
+    if (op === '*') return a * b;
+    if (op === '/') return b === 0 ? 'Error' : a / b;
+  }
+
+  calc.addEventListener('click', e => {
+    const key = e.target.dataset.key;
+    if (!key) return;
+    playClick();
+    if (current === 'Error') { current = '0'; }
+    if (/\d|\./.test(key)) {
+      if (key === '.' && current.includes('.') && !reset) return;
+      current = (current === '0' || reset) && key !== '.' ? key : current + key;
+      reset = false;
+    } else if (key === 'C') {
+      current = '0'; previous = null; operator = null;
+    } else if (key === '=') {
+      if (operator && previous !== null) {
+        current = String(compute(previous, current, operator));
+        previous = null; operator = null; reset = true;
+      }
+    } else {
+      if (operator && !reset) current = String(compute(previous, current, operator));
+      previous = current; operator = key; reset = true;
+    }
+    display.textContent = current.length > 9 ? Number(current).toPrecision(6) : current;
+  });
+</script>
+</body>
+</html>
