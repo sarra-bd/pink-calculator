@@ -34,4 +34,9 @@ whole calculator scales as one piece.
 
 ## Credits
 
-Art, design, and code by YOUR-NAME.
+Art, design, and code by me.
+
+
+https://github.com/user-attachments/assets/9fd619a3-ce0f-4624-a849-0b9ca096ef62
+
+
