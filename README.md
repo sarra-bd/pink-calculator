@@ -3,7 +3,7 @@
 A fully functional calculator with a hand-drawn design. I drew the artwork
 myself in Krita, then brought it to life with HTML, CSS, and JavaScript.
 
-**Live demo:** https://YOUR-USERNAME.github.io/pink-calculator/
+**Live demo:** https://sara-bd.github.io/pink-calculator/
 
 ![Pink Calculator](calculator.png)
 
